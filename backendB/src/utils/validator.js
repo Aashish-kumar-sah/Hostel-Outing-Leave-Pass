@@ -1,7 +1,8 @@
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function validateRegister(body) {
-  const { name, email, password } = body ?? {};
+  const { name, email, password, confirmPassword, role, studentId, phone } =
+    body ?? {};
   if (
     typeof name !== "string" ||
     typeof email !== "string" ||
@@ -20,6 +21,25 @@ export function validateRegister(body) {
   }
   if (password.length > 72) {
     return "Password must be at most 72 characters";
+  }
+  if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+    return "Password must contain at least one letter and one number";
+  }
+  if (confirmPassword !== password) {
+    return "Passwords do not match";
+  }
+  if (
+    role === "student" &&
+    (typeof studentId !== "string" || !studentId.trim())
+  ) {
+    return "Student ID is required for student accounts";
+  }
+  if (
+    phone !== undefined &&
+    phone !== "" &&
+    (typeof phone !== "string" || !/^\d{7,15}$/.test(phone))
+  ) {
+    return "Phone must contain 7 to 15 digits";
   }
   return null;
 }

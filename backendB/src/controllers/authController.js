@@ -10,7 +10,8 @@ import {
 import { createUser, findByEmail, findById } from "../models/userModel.js";
 
 export async function register(req, res) {
-  const error = validateRegister(req.body);
+  const role = req.body?.role === "warden" ? "warden" : "student";
+  const error = validateRegister({ ...req.body, role });
   if (error) {
     throw new AppError(error, 400);
   }
@@ -21,7 +22,14 @@ export async function register(req, res) {
     throw new AppError("Email already registered", 409);
   }
   const passwordHash = await bcrypt.hash(req.body.password, 10);
-  const user = await createUser(name, email, passwordHash);
+  const user = await createUser(
+    name,
+    email,
+    passwordHash,
+    role,
+    req.body.studentId?.trim(),
+    req.body.phone?.trim(),
+  );
   res.status(201).json({ message: "Registered successfully", user });
 }
 
@@ -38,6 +46,12 @@ export async function login(req, res) {
   if (!user || !passwordMatches) {
     throw new AppError("Invalid email or password", 401);
   }
+  if (req.body.role && req.body.role !== user.role) {
+    throw new AppError(
+      `This account is not registered as ${req.body.role}`,
+      403,
+    );
+  }
   const token = signToken(user.id);
   res.cookie(COOKIE_NAME, token, cookieOptions);
   res.json({
@@ -46,7 +60,10 @@ export async function login(req, res) {
       id: user.id,
       name: user.name,
       email: user.email,
+      student_id: user.student_id,
+      phone: user.phone,
       role: user.role,
+      created_at: user.created_at,
     },
   });
 }

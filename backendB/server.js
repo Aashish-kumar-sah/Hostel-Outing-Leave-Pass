@@ -1,17 +1,20 @@
+import "dotenv/config";
 import express from "express";
-import studentsRoutes from "./src/routes/studentRoutes.js"
+import cors from "cors";
+import studentsRoutes from "./src/routes/studentRoutes.js";
 import { logger } from "./src/middleware/logger.js";
 import { notFound } from "./src/middleware/notFound.js";
 import { errorHandler } from "./src/middleware/errorHandler.js";
-import { ensureDatabase, testConnection } from "./src/config/db.js";
 import { initDb } from "./src/config/initDb.js";
 import cookieParser from "cookie-parser";
-import authRoutes from "./src/routes/authRoutes.js"
+import authRoutes from "./src/routes/authRoutes.js";
 import { protect } from "./src/middleware/authMiddleware.js";
+import { findById } from "./src/models/userModel.js";
 
 const app = express();
-const PORT = 8000;
+const PORT = Number(process.env.PORT) || 8000;
 
+app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
 app.use(express.json());
 app.use(cookieParser());
 app.use(logger);
@@ -36,6 +39,13 @@ app.get("/api/about", (req, res) => {
 
 app.use("/api/students",protect, studentsRoutes);
 app.use("/api/auth", authRoutes);
+app.get("/api/dashboard", protect, async (req, res) => {
+  const user = await findById(req.userId);
+  if (!user) {
+    return res.status(401).json({ message: "User no longer exists" });
+  }
+  res.json({ name: user.name, role: user.role, createdAt: user.created_at });
+});
 
 app.use(notFound);
 app.use(errorHandler);
