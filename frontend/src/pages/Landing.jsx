@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import Footer from "../components/Footer.jsx";
 import Navbar from "../components/Navbar.jsx";
@@ -28,6 +29,10 @@ const roles = [
 ];
 
 export default function Landing() {
+  useEffect(() => {
+    document.title = "Hostel Outing & Leave Pass";
+  }, []);
+
   return (
     <>
       <Navbar />
