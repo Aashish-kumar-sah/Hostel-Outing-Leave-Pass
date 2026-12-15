@@ -41,6 +41,12 @@ export default function Navbar() {
                 >
                   Dashboard
                 </Link>
+                <Link
+                  to="/passes"
+                  className="rounded-lg px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50"
+                >
+                  Passes
+                </Link>
                 <button
                   type="button"
                   onClick={handleLogout}

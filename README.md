@@ -1,6 +1,6 @@
 # Hostel Outing & Leave Pass System
 
-A role-aware campus application for students to request hostel outings and leave, and for wardens and administrators to manage hostel access. The project is being developed in three sprints.
+A role-aware campus application for students to request hostel outings and leave, and for wardens and administrators to manage hostel access.
 
 ## Stack
 
@@ -21,7 +21,7 @@ A role-aware campus application for students to request hostel outings and leave
    npm run dev
    ```
 
-The backend listens on `http://localhost:8000`. Database tables and the role migration are initialized when it starts.
+The backend listens on `http://localhost:8000`. User and pass-request tables and database migrations are initialized when it starts.
 
 ### Frontend
 
@@ -62,6 +62,12 @@ Never commit either `.env` file. The `.env.example` files contain placeholders o
 | `POST` | `/api/auth/logout` | Public | Clear the login cookie |
 | `GET` | `/api/auth/me` | Authenticated | Return the current safe user profile |
 | `GET` | `/api/dashboard` | Authenticated | Return the current user's name, role, and creation time |
+| `GET` | `/api/passes` | Authenticated | List the signed-in student's passes, or all passes for wardens/admins |
+| `GET` | `/api/passes/:id` | Owner, warden, or admin | Read a pass request |
+| `POST` | `/api/passes` | Student | Create an outing or leave request |
+| `PUT` | `/api/passes/:id` | Owner of pending pass | Edit a pending request |
+| `DELETE` | `/api/passes/:id` | Owner of pending pass or admin | Delete a pending request, or an admin may remove any pass |
+| `PATCH` | `/api/passes/:id/review` | Warden or admin | Approve or reject a pending request |
 | `GET` | `/api/students` | Authenticated | List sample student records |
 | `GET` | `/api/students/:id` | Authenticated | Read a sample student record |
 | `POST` | `/api/students` | Admin or warden | Create a sample student record |
@@ -69,4 +75,4 @@ Never commit either `.env` file. The `.env.example` files contain placeholders o
 | `DELETE` | `/api/students/:id` | Admin only | Delete a sample student record |
 | `GET` | `/api/health` | Public | Check API health |
 
-Public registration does not create administrator accounts. A login role selection is checked against the account's stored role.
+Students can view only their own pass requests and can edit or delete them only while pending. Wardens and admins can review all requests; administrators can delete any pass. Public registration does not create administrator accounts. A login role selection is checked against the account's stored role.

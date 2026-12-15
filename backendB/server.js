@@ -10,6 +10,7 @@ import cookieParser from "cookie-parser";
 import authRoutes from "./src/routes/authRoutes.js";
 import { protect } from "./src/middleware/authMiddleware.js";
 import { findById } from "./src/models/userModel.js";
+import passesRoutes from "./src/routes/passRoutes.js";
 
 const app = express();
 const PORT = Number(process.env.PORT) || 8000;
@@ -39,6 +40,7 @@ app.get("/api/about", (req, res) => {
 
 app.use("/api/students",protect, studentsRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/passes", protect, passesRoutes);
 app.get("/api/dashboard", protect, async (req, res) => {
   const user = await findById(req.userId);
   if (!user) {

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import Footer from "../components/Footer.jsx";
 import Navbar from "../components/Navbar.jsx";
 import useAuth from "../context/useAuth.js";
@@ -104,6 +105,12 @@ export default function Dashboard() {
           <p className="mt-6 text-sm leading-6 text-slate-500">
             Need help with an outing or leave request? Contact your hostel warden for guidance.
           </p>
+          <Link
+            to="/passes"
+            className="mt-6 inline-flex min-h-12 items-center justify-center rounded-xl bg-brand px-5 py-3 text-sm font-bold text-white transition hover:bg-blue-800"
+          >
+            {user.role === "student" ? "Apply for a pass" : "Review pass requests"}
+          </Link>
         </div>
       </main>
       <Footer />
