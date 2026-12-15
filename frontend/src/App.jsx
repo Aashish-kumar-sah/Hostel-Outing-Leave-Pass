@@ -7,6 +7,7 @@ import NotFound from "./pages/NotFound.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import { AuthProvider } from "./context/AuthContext.jsx";
+import Passes from "./pages/Passes.jsx";
 
 export default function App() {
   return (
@@ -21,6 +22,14 @@ export default function App() {
           element={
             <ProtectedRoute>
               <Dashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/passes"
+          element={
+            <ProtectedRoute>
+              <Passes />
             </ProtectedRoute>
           }
         />
