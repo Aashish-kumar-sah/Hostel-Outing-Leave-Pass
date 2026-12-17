@@ -1,5 +1,5 @@
 const API_BASE_URL =
-  import.meta.env.VITE_API_URL || "http://localhost:8000/api";
+  import.meta.env.VITE_API_URL || "http://localhost:8001/api";
 
 export async function apiRequest(path, { body, headers, ...options } = {}) {
   const requestHeaders = new Headers(headers);
