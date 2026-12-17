@@ -10,7 +10,7 @@ import {
 import { createUser, findByEmail, findById } from "../models/userModel.js";
 
 export async function register(req, res) {
-  const role = req.body?.role === "warden" ? "warden" : "student";
+  const role = "student";
   const error = validateRegister({ ...req.body, role });
   if (error) {
     throw new AppError(error, 400);
@@ -45,12 +45,6 @@ export async function login(req, res) {
     : false;
   if (!user || !passwordMatches) {
     throw new AppError("Invalid email or password", 401);
-  }
-  if (req.body.role && req.body.role !== user.role) {
-    throw new AppError(
-      `This account is not registered as ${req.body.role}`,
-      403,
-    );
   }
   const token = signToken(user.id);
   res.cookie(COOKIE_NAME, token, cookieOptions);
