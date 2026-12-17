@@ -3,14 +3,12 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import AuthLayout from "../layouts/AuthLayout.jsx";
 import FormInput from "../components/FormInput.jsx";
 import PrimaryButton from "../components/PrimaryButton.jsx";
-import RoleTabs from "../components/RoleTabs.jsx";
 import useAuth from "../context/useAuth.js";
 
 export default function Login() {
   const { login, authError } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
-  const [role, setRole] = useState("student");
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(false);
   const [values, setValues] = useState({ email: "", password: "" });
@@ -38,7 +36,6 @@ export default function Login() {
       await login({
         email: values.email.trim(),
         password: values.password,
-        role,
         remember,
       });
       navigate(location.state?.from?.pathname || "/dashboard", { replace: true });
@@ -53,10 +50,9 @@ export default function Login() {
     <AuthLayout
       eyebrow="Welcome back"
       title="Sign in to your account"
-      description="Choose your role and enter your account details to continue."
+      description="Enter your account details to continue."
     >
       <form className="space-y-5" onSubmit={submit} noValidate>
-        <RoleTabs roles={["student", "warden", "admin"]} selected={role} onChange={setRole} />
         {(serverError || authError) && (
           <p className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
             {serverError || authError}

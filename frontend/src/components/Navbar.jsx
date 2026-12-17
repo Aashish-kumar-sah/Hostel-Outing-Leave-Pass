@@ -47,6 +47,14 @@ export default function Navbar() {
                 >
                   Passes
                 </Link>
+                {user.role === "admin" && (
+                  <Link
+                    to="/admin/users"
+                    className="rounded-lg px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50"
+                  >
+                    Staff accounts
+                  </Link>
+                )}
                 <button
                   type="button"
                   onClick={handleLogout}
