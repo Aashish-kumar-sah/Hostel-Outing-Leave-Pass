@@ -11,9 +11,10 @@ import authRoutes from "./src/routes/authRoutes.js";
 import { protect } from "./src/middleware/authMiddleware.js";
 import { findById } from "./src/models/userModel.js";
 import passesRoutes from "./src/routes/passRoutes.js";
+import adminRoutes from "./src/routes/adminRoutes.js";
 
 const app = express();
-const PORT = Number(process.env.PORT) || 8000;
+const PORT = Number(process.env.PORT) || 8001;
 
 app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
 app.use(express.json());
@@ -40,6 +41,7 @@ app.get("/api/about", (req, res) => {
 
 app.use("/api/students",protect, studentsRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/admin", adminRoutes);
 app.use("/api/passes", protect, passesRoutes);
 app.get("/api/dashboard", protect, async (req, res) => {
   const user = await findById(req.userId);
@@ -62,8 +64,8 @@ async function start() {
       console.log(`Server started at ${PORT}`)
     });
   }catch(error){
-    console.error("Could not start the server: ", error.message);
-    process.exit();
+    console.error("Could not start the server:", error);
+    process.exit(1);
   }
 }
 start()
