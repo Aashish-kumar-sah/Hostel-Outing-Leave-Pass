@@ -3,13 +3,11 @@ import { Link, useNavigate } from "react-router-dom";
 import AuthLayout from "../layouts/AuthLayout.jsx";
 import FormInput from "../components/FormInput.jsx";
 import PrimaryButton from "../components/PrimaryButton.jsx";
-import RoleTabs from "../components/RoleTabs.jsx";
 import useAuth from "../context/useAuth.js";
 
 export default function Register() {
   const { register, authError } = useAuth();
   const navigate = useNavigate();
-  const [role, setRole] = useState("student");
   const [values, setValues] = useState({
     name: "",
     studentId: "",
@@ -31,7 +29,7 @@ export default function Register() {
     event.preventDefault();
     const nextErrors = {};
     if (values.name.trim().length < 2) nextErrors.name = "Enter your full name.";
-    if (role === "student" && !values.studentId.trim()) {
+    if (!values.studentId.trim()) {
       nextErrors.studentId = "Student ID is required.";
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) {
@@ -59,8 +57,7 @@ export default function Register() {
     try {
       await register({
         ...values,
-        role,
-        studentId: role === "student" ? values.studentId.trim() : "",
+        studentId: values.studentId.trim(),
         name: values.name.trim(),
         email: values.email.trim(),
       });
@@ -82,7 +79,9 @@ export default function Register() {
       description="A few details are all you need to get started."
     >
       <form className="space-y-4" onSubmit={submit} noValidate>
-        <RoleTabs roles={["student", "warden"]} selected={role} onChange={setRole} />
+        <p className="rounded-xl bg-blue-50 px-4 py-3 text-sm text-blue-800">
+          New accounts are created with the student role. Contact an administrator if you need staff access.
+        </p>
         {(serverError || authError) && (
           <p className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
             {serverError || authError}
@@ -98,17 +97,15 @@ export default function Register() {
           onChange={update}
           error={errors.name}
         />
-        {role === "student" && (
-          <FormInput
-            id="studentId"
-            name="studentId"
-            label="Student ID"
-            placeholder="e.g. ST5007-001"
-            value={values.studentId}
-            onChange={update}
-            error={errors.studentId}
-          />
-        )}
+        <FormInput
+          id="studentId"
+          name="studentId"
+          label="Student ID"
+          placeholder="e.g. ST5007-001"
+          value={values.studentId}
+          onChange={update}
+          error={errors.studentId}
+        />
         <div className="grid gap-4 sm:grid-cols-2">
           <FormInput
             id="email"
