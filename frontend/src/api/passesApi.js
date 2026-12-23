@@ -22,6 +22,13 @@ export function deletePass(id) {
   return apiRequest(`/passes/${id}`, { method: "DELETE" });
 }
 
+export function attachPassFiles(id, attachments) {
+  return apiRequest(`/passes/${id}/attachments`, {
+    method: "POST",
+    body: { attachments },
+  });
+}
+
 export async function reviewPass(id, status) {
   const result = await apiRequest(`/passes/${id}/review`, {
     method: "PATCH",

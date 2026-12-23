@@ -6,6 +6,7 @@ const PASS_COLUMNS = `
   p.pass_type,
   p.destination,
   p.reason,
+  p.attachments,
   p.departure_at,
   p.expected_return_at,
   p.status,
@@ -26,6 +27,7 @@ export async function createPassesTable() {
       pass_type VARCHAR(10) NOT NULL CHECK (pass_type IN ('outing', 'leave')),
       destination VARCHAR(200) NOT NULL,
       reason VARCHAR(1000) NOT NULL,
+      attachments JSONB NOT NULL DEFAULT '[]'::jsonb,
       departure_at TIMESTAMPTZ NOT NULL,
       expected_return_at TIMESTAMPTZ NOT NULL,
       status VARCHAR(10) NOT NULL DEFAULT 'pending'
@@ -37,6 +39,7 @@ export async function createPassesTable() {
       CHECK (expected_return_at > departure_at)
     )
   `);
+  await pool.query("ALTER TABLE passes ADD COLUMN IF NOT EXISTS attachments JSONB NOT NULL DEFAULT '[]'::jsonb");
   await pool.query(`
     CREATE INDEX IF NOT EXISTS passes_user_created_idx
     ON passes (user_id, created_at DESC)
@@ -71,8 +74,8 @@ export async function findPassById(id) {
 export async function createPass(userId, pass) {
   const result = await pool.query(
     `INSERT INTO passes
-       (user_id, pass_type, destination, reason, departure_at, expected_return_at)
-     VALUES ($1, $2, $3, $4, $5, $6)
+       (user_id, pass_type, destination, reason, departure_at, expected_return_at, attachments)
+     VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb)
      RETURNING id`,
     [
       userId,
@@ -81,6 +84,7 @@ export async function createPass(userId, pass) {
       pass.reason,
       pass.departureAt,
       pass.expectedReturnAt,
+      JSON.stringify(pass.attachments || []),
     ],
   );
   return findPassById(result.rows[0].id);
@@ -94,6 +98,7 @@ export async function updatePendingPass(id, userId, pass) {
          reason = $5,
          departure_at = $6,
          expected_return_at = $7,
+         attachments = $8::jsonb,
          updated_at = NOW()
      WHERE id = $1 AND user_id = $2 AND status = 'pending'
      RETURNING id`,
@@ -105,7 +110,19 @@ export async function updatePendingPass(id, userId, pass) {
       pass.reason,
       pass.departureAt,
       pass.expectedReturnAt,
+      JSON.stringify(pass.attachments || []),
     ],
+  );
+  return result.rowCount ? findPassById(result.rows[0].id) : null;
+}
+
+export async function appendPassAttachments(id, attachments) {
+  const result = await pool.query(
+    `UPDATE passes
+     SET attachments = attachments || $2::jsonb, updated_at = NOW()
+     WHERE id = $1 AND jsonb_array_length(attachments) + jsonb_array_length($2::jsonb) <= 3
+     RETURNING id`,
+    [id, JSON.stringify(attachments)],
   );
   return result.rowCount ? findPassById(result.rows[0].id) : null;
 }
