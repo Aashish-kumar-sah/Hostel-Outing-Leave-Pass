@@ -22,9 +22,7 @@ export default function Navbar() {
       <header className="border-b border-slate-100 bg-white">
         <nav className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
           <Link to="/" className="flex items-center gap-3" aria-label="Home">
-            <span className="grid size-10 place-items-center rounded-xl bg-brand text-lg font-extrabold text-white">
-              H
-            </span>
+            <img src="/hostel-logo.svg" alt="" className="size-10 rounded-xl" />
             <span className="font-display text-sm font-extrabold leading-tight text-slate-900 sm:text-base">
               Hostel Pass
               <span className="block text-xs font-medium text-slate-500">Outing &amp; Leave</span>
