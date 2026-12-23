@@ -28,6 +28,11 @@ const STATUS_STYLES = {
   approved: "bg-emerald-100 text-emerald-800",
   rejected: "bg-red-100 text-red-800",
 };
+const STATUS_EDGES = {
+  pending: "border-l-amber-400",
+  approved: "border-l-emerald-500",
+  rejected: "border-l-red-500",
+};
 
 function toLocalDateTime(value) {
   const date = new Date(value);
@@ -209,18 +214,18 @@ export default function Passes() {
   return (
     <>
       <Navbar />
-      <main className="min-h-[calc(100vh-137px)] bg-slate-50 px-5 py-10 sm:px-8 sm:py-14">
+      <main className="min-h-[calc(100vh-137px)] bg-[#f3f5f8] px-5 py-8 sm:px-8 sm:py-12">
         <div className="mx-auto max-w-5xl">
           <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-brand">
-            {isStudent ? "Outing & leave" : "Warden workspace"}
+            {isStudent ? "Resident services / Outing & leave" : "Hostel office / Request review"}
           </p>
           <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
-            {isStudent ? "My pass requests" : "Pass requests"}
+            {isStudent ? "Requests to leave campus" : "Pass review desk"}
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600">
             {isStudent
-              ? "Submit a request for approval. You can edit or delete it while it is pending."
-              : "Review student requests and approve or reject pending passes."}
+              ? "Submit an outing or leave request and track the warden’s decision."
+              : "Check each student’s itinerary and supporting documents before making a decision."}
           </p>
 
           {(serverError || notice) && (
@@ -236,11 +241,14 @@ export default function Passes() {
             </p>
           )}
 
+          <div className={isStudent ? "mt-7 grid items-start gap-8 xl:grid-cols-[minmax(320px,0.85fr)_minmax(0,1.5fr)]" : "mt-8"}>
+
           {isStudent && (
-            <section className="mt-7 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-8">
+            <section className="border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
               <h2 className="font-display text-xl font-extrabold text-slate-900">
-                {editingId ? "Edit pending request" : "Apply for a pass"}
+                {editingId ? "Update this request" : "Start a request"}
               </h2>
+              <p className="mt-1 text-sm text-slate-500">Complete the travel details for your warden.</p>
               <form className="mt-6 grid gap-5 sm:grid-cols-2" onSubmit={submitForm} noValidate>
                 <div>
                   <label htmlFor="passType" className="mb-2 block text-sm font-semibold text-slate-700">
@@ -330,10 +338,10 @@ export default function Passes() {
             </section>
           )}
 
-          <section className="mt-9">
+          <section>
             <div className="mb-4 flex items-center justify-between gap-4">
               <h2 className="font-display text-xl font-extrabold text-slate-900">
-                {isStudent ? "Your requests" : "All student requests"}
+                {isStudent ? "Your request history" : "Incoming requests"}
               </h2>
               <button
                 type="button"
@@ -345,25 +353,25 @@ export default function Passes() {
               </button>
             </div>
             {listLoading ? (
-              <p className="rounded-2xl bg-white p-6 text-sm text-slate-500" role="status">
+              <p className="border border-slate-200 bg-white p-6 text-sm text-slate-500" role="status">
                 Loading pass requests…
               </p>
             ) : passes.length === 0 ? (
-              <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
-                No pass requests yet.
+              <p className="border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
+                {isStudent ? "No requests yet. Your submitted requests will appear here." : "The review queue is clear."}
               </p>
             ) : (
               <div className="space-y-4">
                 {passes.map((pass) => (
                   <article
                     key={pass.id}
-                    className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-6"
+                    className={`border border-slate-200 border-l-4 ${STATUS_EDGES[pass.status]} bg-white p-5 shadow-sm sm:p-6`}
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
                           <h3 className="text-lg font-extrabold capitalize text-slate-900">
-                            {pass.pass_type} pass
+                            {pass.pass_type} request <span className="ml-1 font-mono text-xs font-medium text-slate-400">HP-{String(pass.id).padStart(5, "0")}</span>
                           </h3>
                           <span className={`rounded-full px-3 py-1 text-xs font-extrabold capitalize ${STATUS_STYLES[pass.status]}`}>
                             {pass.status}
@@ -466,6 +474,7 @@ export default function Passes() {
               </div>
             )}
           </section>
+          </div>
         </div>
       </main>
       <Footer />
