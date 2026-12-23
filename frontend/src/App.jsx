@@ -11,6 +11,7 @@ import Passes from "./pages/Passes.jsx";
 import AdminUsers from "./pages/AdminUsers.jsx";
 import ForgotPassword from "./pages/ForgotPassword.jsx";
 import ResetPassword from "./pages/ResetPassword.jsx";
+import Account from "./pages/Account.jsx";
 
 export default function App() {
   return (
@@ -22,6 +23,10 @@ export default function App() {
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/register" element={<Register />} />
         <Route path="/terms" element={<Terms />} />
+        <Route
+          path="/account"
+          element={<ProtectedRoute><Account /></ProtectedRoute>}
+        />
         <Route
           path="/dashboard"
           element={

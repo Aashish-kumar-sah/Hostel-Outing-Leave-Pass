@@ -10,9 +10,13 @@ import {
 } from "../utils/token.js";
 import {
   createUser,
+  countAdministrators,
   findByEmail,
   findById,
+  findByIdWithPassword,
+  deleteUserAccount,
   setPasswordResetToken,
+  updateOwnProfile,
   updatePasswordWithResetToken,
 } from "../models/userModel.js";
 
@@ -147,6 +151,37 @@ export async function me(req, res) {
     throw new AppError("User no longer exists", 401);
   }
   res.json({ user });
+}
+
+export async function updateMe(req, res) {
+  const { name, email, studentId, phone } = req.body ?? {};
+  if (typeof name !== "string" || name.trim().length < 2) throw new AppError("Name must be at least 2 characters", 400);
+  if (typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) throw new AppError("Enter a valid email address", 400);
+  if (phone && !/^\d{7,15}$/.test(phone)) throw new AppError("Phone must contain 7 to 15 digits", 400);
+  const existing = await findByEmail(email.trim().toLowerCase());
+  if (existing && existing.id !== req.userId) throw new AppError("Email already registered", 409);
+  const user = await updateOwnProfile(req.userId, {
+    name: name.trim(), email: email.trim().toLowerCase(),
+    studentId: typeof studentId === "string" ? studentId.trim() : "",
+    phone: typeof phone === "string" ? phone.trim() : "",
+  });
+  if (!user) throw new AppError("User no longer exists", 401);
+  res.json({ user });
+}
+
+export async function deleteMe(req, res) {
+  const password = req.body?.currentPassword;
+  if (typeof password !== "string" || !password) throw new AppError("Enter your current password to delete your account", 400);
+  const user = await findByIdWithPassword(req.userId);
+  if (!user || !(await bcrypt.compare(password, user.password_hash))) {
+    throw new AppError("Current password is incorrect", 401);
+  }
+  if (user.role === "admin" && await countAdministrators() <= 1) {
+    throw new AppError("The last administrator account cannot be deleted", 409);
+  }
+  await deleteUserAccount(req.userId);
+  res.clearCookie(COOKIE_NAME, clearCookieOptions);
+  res.json({ message: "Your account and associated pass requests were deleted" });
 }
 
 export function logout(req, res) {
