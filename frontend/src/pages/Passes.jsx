@@ -3,9 +3,11 @@ import Footer from "../components/Footer.jsx";
 import FormInput from "../components/FormInput.jsx";
 import Navbar from "../components/Navbar.jsx";
 import PrimaryButton from "../components/PrimaryButton.jsx";
+import DocumentAttachments from "../components/DocumentAttachments.jsx";
 import useAuth from "../context/useAuth.js";
 import {
   createPass,
+  attachPassFiles,
   deletePass,
   getPasses,
   reviewPass,
@@ -18,6 +20,7 @@ const EMPTY_FORM = {
   reason: "",
   departureAt: "",
   expectedReturnAt: "",
+  attachments: [],
 };
 
 const STATUS_STYLES = {
@@ -56,6 +59,7 @@ export default function Passes() {
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState("");
   const [notice, setNotice] = useState("");
+  const [staffFiles, setStaffFiles] = useState({});
 
   const refreshPasses = useCallback(async () => {
     setListLoading(true);
@@ -141,6 +145,7 @@ export default function Passes() {
       reason: pass.reason,
       departureAt: toLocalDateTime(pass.departure_at),
       expectedReturnAt: toLocalDateTime(pass.expected_return_at),
+      attachments: pass.attachments || [],
     });
     setErrors({});
     setServerError("");
@@ -186,6 +191,19 @@ export default function Passes() {
     } finally {
       setActionId(null);
     }
+  }
+
+  async function uploadStaffFiles(pass) {
+    const attachments = staffFiles[pass.id] || [];
+    if (!attachments.length) return;
+    setServerError(""); setNotice(""); setActionId(pass.id);
+    try {
+      await attachPassFiles(pass.id, attachments);
+      setStaffFiles((current) => ({ ...current, [pass.id]: [] }));
+      setNotice("Files attached to the pass request.");
+      await refreshPasses();
+    } catch (error) { setServerError(error.message); }
+    finally { setActionId(null); }
   }
 
   return (
@@ -291,6 +309,9 @@ export default function Passes() {
                     </p>
                   )}
                 </div>
+                <div className="sm:col-span-2">
+                  <DocumentAttachments value={form.attachments} onChange={(attachments) => setForm((current) => ({ ...current, attachments }))} id="student-pass-attachments" />
+                </div>
                 <div className="flex flex-wrap gap-3 sm:col-span-2">
                   <PrimaryButton type="submit" disabled={saving}>
                     {saving ? "Saving…" : editingId ? "Save changes" : "Submit request"}
@@ -363,6 +384,12 @@ export default function Passes() {
                       </p>
                     )}
                     <p className="mt-3 text-sm leading-6 text-slate-600">{pass.reason}</p>
+                    {pass.attachments?.length > 0 && (
+                      <div className="mt-4 rounded-xl bg-slate-50 p-4">
+                        <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Attachments</p>
+                        <ul className="mt-2 space-y-1">{pass.attachments.map((file, index) => <li key={`${file.name}-${index}`}><a href={file.data} target="_blank" rel="noreferrer" className="text-sm font-semibold text-brand underline underline-offset-2">{file.name}</a></li>)}</ul>
+                      </div>
+                    )}
                     <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
                       <div>
                         <dt className="text-xs font-bold uppercase tracking-wider text-slate-400">Departure</dt>
@@ -378,6 +405,12 @@ export default function Passes() {
                       {pass.reviewed_at ? ` · Reviewed ${formatDate(pass.reviewed_at)}` : ""}
                     </p>
                     <div className="mt-5 flex flex-wrap gap-2">
+                      {!isStudent && (
+                        <div className="w-full rounded-xl border border-slate-200 p-3">
+                          <DocumentAttachments value={staffFiles[pass.id] || []} maxFiles={Math.max(0, 3 - (pass.attachments?.length || 0))} onChange={(attachments) => setStaffFiles((current) => ({ ...current, [pass.id]: attachments }))} id={`staff-pass-attachments-${pass.id}`} />
+                          {(staffFiles[pass.id] || []).length > 0 && <button type="button" onClick={() => uploadStaffFiles(pass)} disabled={actionId === pass.id} className="mt-3 rounded-lg bg-brand px-3 py-2 text-xs font-bold text-white hover:bg-blue-800 disabled:opacity-50">{actionId === pass.id ? "Uploading…" : "Attach files to request"}</button>}
+                        </div>
+                      )}
                       {isStudent && pass.status === "pending" && (
                         <>
                           <button

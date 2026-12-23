@@ -1,0 +1,103 @@
+{
+  "info": {
+    "name": "Hostel Outing & Leave Pass API",
+    "description": "Student-side API checks and access-control checks for the Hostel Pass backend. Successful admin operations are omitted; requests to admin-only endpoints verify that a student receives 403.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8001" },
+    { "key": "apiUrl", "value": "http://localhost:8001/api" },
+    { "key": "studentEmail", "value": "" },
+    { "key": "studentPassword", "value": "PostmanPass9-Test" },
+    { "key": "studentSuffix", "value": "" },
+    { "key": "passId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Public endpoints",
+      "item": [
+        { "name": "GET backend root", "request": { "method": "GET", "url": "{{baseUrl}}/" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('root responds successfully', () => pm.response.to.have.status(200));"] } }] },
+        { "name": "GET health", "request": { "method": "GET", "url": "{{apiUrl}}/health" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('health responds successfully', () => pm.response.to.have.status(200));", "pm.test('health status is ok', () => pm.expect(pm.response.json().status).to.eql('ok')); "] } }] },
+        { "name": "GET about", "request": { "method": "GET", "url": "{{apiUrl}}/about" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('about responds successfully', () => pm.response.to.have.status(200));"] } }] }
+      ]
+    },
+    {
+      "name": "Authentication and student account",
+      "item": [
+        {
+          "name": "POST register disposable student",
+          "event": [
+            { "listen": "prerequest", "script": { "exec": ["pm.collectionVariables.set('studentSuffix', pm.variables.replaceIn('{{$guid}}').replaceAll('-', '').slice(0, 10)); pm.collectionVariables.set('studentEmail', 'postman.' + pm.collectionVariables.get('studentSuffix') + '@example.com'); pm.collectionVariables.set('passId', '');"] } },
+            { "listen": "test", "script": { "exec": ["pm.test('student registration succeeds', () => pm.response.to.have.status(201));", "pm.test('registration returns a student user with picture', () => { const user = pm.response.json().user; pm.expect(user.role).to.eql('student'); pm.expect(user.profile_picture).to.be.a('string'); });"] } }
+          ],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Postman Student\",\n  \"studentId\": \"PM-{{studentSuffix}}\",\n  \"email\": \"{{studentEmail}}\",\n  \"phone\": \"9800000000\",\n  \"password\": \"{{studentPassword}}\",\n  \"confirmPassword\": \"{{studentPassword}}\",\n  \"profilePicture\": \"data:image/jpeg;base64,/9j/2Q==\"\n}" }, "url": "{{apiUrl}}/auth/register" }
+        },
+        {
+          "name": "POST student login",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('student login succeeds', () => pm.response.to.have.status(200));", "pm.test('login returns student identity', () => pm.expect(pm.response.json().user.role).to.eql('student')); "] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"email\":\"{{studentEmail}}\",\"password\":\"{{studentPassword}}\"}" }, "url": "{{apiUrl}}/auth/login" }
+        },
+        { "name": "GET current user", "request": { "method": "GET", "url": "{{apiUrl}}/auth/me" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('current user requires and accepts session', () => pm.response.to.have.status(200));", "pm.test('profile picture is returned', () => pm.expect(pm.response.json().user.profile_picture).to.be.a('string')); "] } }] },
+        {
+          "name": "PUT update current profile",
+          "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Postman Student Updated\",\n  \"email\": \"{{studentEmail}}\",\n  \"studentId\": \"PM-{{studentSuffix}}\",\n  \"phone\": \"9800000001\",\n  \"profilePicture\": \"data:image/jpeg;base64,/9j/2Q==\"\n}" }, "url": "{{apiUrl}}/auth/me" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('profile update succeeds', () => pm.response.to.have.status(200));", "pm.test('updated name is returned', () => pm.expect(pm.response.json().user.name).to.eql('Postman Student Updated')); "] } }]
+        },
+        { "name": "GET protected dashboard", "request": { "method": "GET", "url": "{{apiUrl}}/dashboard" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('dashboard succeeds for logged-in student', () => pm.response.to.have.status(200));"] } }] },
+        {
+          "name": "POST forgot password rejects invalid email",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"email\":\"not-an-email\"}" }, "url": "{{apiUrl}}/auth/forgot-password" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('invalid reset email is rejected', () => pm.response.to.have.status(400));"] } }]
+        },
+        {
+          "name": "POST reset password rejects invalid token",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"token\":\"not-a-valid-reset-token\",\"password\":\"NewPass123\"}" }, "url": "{{apiUrl}}/auth/reset-password" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('invalid reset token is rejected', () => pm.response.to.have.status(400));"] } }]
+        }
+      ]
+    },
+    {
+      "name": "Student pass request CRUD",
+      "item": [
+        {
+          "name": "POST create pass",
+          "event": [
+            { "listen": "prerequest", "script": { "exec": ["const departure = new Date(Date.now() + 86400000); const returning = new Date(Date.now() + 172800000); pm.collectionVariables.set('departureAt', departure.toISOString()); pm.collectionVariables.set('returnAt', returning.toISOString());"] } },
+            { "listen": "test", "script": { "exec": ["pm.test('student creates pass', () => pm.response.to.have.status(201));", "pm.collectionVariables.set('passId', String(pm.response.json().pass.id));"] } }
+          ],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"passType\":\"outing\",\"destination\":\"Postman test\",\"reason\":\"Testing student pass CRUD endpoints\",\"departureAt\":\"{{departureAt}}\",\"expectedReturnAt\":\"{{returnAt}}\"}" }, "url": "{{apiUrl}}/passes" }
+        },
+        {
+          "name": "POST attach a supporting file",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"attachments\":[{\"name\":\"postman-note.pdf\",\"mimeType\":\"application/pdf\",\"data\":\"data:application/pdf;base64,JVBERi0xLjQK\"}]}" }, "url": "{{apiUrl}}/passes/{{passId}}/attachments" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('student can attach a supporting file to own pending pass', () => pm.response.to.have.status(201));", "pm.test('uploaded file is returned on pass', () => pm.expect(pm.response.json().pass.attachments).to.have.length(1));"] } }]
+        },
+        { "name": "GET student pass list", "request": { "method": "GET", "url": "{{apiUrl}}/passes" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('student pass list succeeds', () => pm.response.to.have.status(200));"] } }] },
+        { "name": "GET created pass", "request": { "method": "GET", "url": "{{apiUrl}}/passes/{{passId}}" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('student can retrieve own pass', () => pm.response.to.have.status(200));"] } }] },
+        {
+          "name": "PUT update pending pass",
+          "event": [{ "listen": "prerequest", "script": { "exec": ["const departure = new Date(Date.now() + 259200000); const returning = new Date(Date.now() + 345600000); pm.collectionVariables.set('departureAt', departure.toISOString()); pm.collectionVariables.set('returnAt', returning.toISOString());"] } }, { "listen": "test", "script": { "exec": ["pm.test('student updates pending pass', () => pm.response.to.have.status(200));"] } }],
+          "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"passType\":\"leave\",\"destination\":\"Updated Postman test\",\"reason\":\"Testing update for pending request\",\"departureAt\":\"{{departureAt}}\",\"expectedReturnAt\":\"{{returnAt}}\"}" }, "url": "{{apiUrl}}/passes/{{passId}}" }
+        },
+        { "name": "PATCH student cannot review pass", "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"status\":\"approved\"}" }, "url": "{{apiUrl}}/passes/{{passId}}/review" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('student is forbidden from reviewing passes', () => pm.response.to.have.status(403));"] } }] },
+        { "name": "DELETE student pass", "request": { "method": "DELETE", "url": "{{apiUrl}}/passes/{{passId}}" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('student deletes own pending pass', () => pm.response.to.have.status(200));"] } }] }
+      ]
+    },
+    {
+      "name": "Role and cleanup checks",
+      "item": [
+        { "name": "GET students list", "request": { "method": "GET", "url": "{{apiUrl}}/students" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('authenticated student can read student list', () => pm.response.to.have.status(200));"] } }] },
+        { "name": "GET student record by id", "request": { "method": "GET", "url": "{{apiUrl}}/students/1" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('authenticated student can retrieve a student record', () => pm.response.to.have.status(200));"] } }] },
+        { "name": "POST student cannot create student record", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"name\":\"Postman Record\",\"course\":\"Test\"}" }, "url": "{{apiUrl}}/students" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('student is forbidden from creating student records', () => pm.response.to.have.status(403));"] } }] },
+        { "name": "PUT student record denied to student", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"name\":\"No update\",\"course\":\"Test\"}" }, "url": "{{apiUrl}}/students/1" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('student is forbidden from updating student records', () => pm.response.to.have.status(403));"] } }] },
+        { "name": "DELETE student record denied to student", "request": { "method": "DELETE", "url": "{{apiUrl}}/students/1" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('student is forbidden from deleting student records', () => pm.response.to.have.status(403));"] } }] },
+        { "name": "GET admin users denied to student", "request": { "method": "GET", "url": "{{apiUrl}}/admin/users" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('student is forbidden from admin list', () => pm.response.to.have.status(403));"] } }] },
+        { "name": "POST staff account denied to student", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{}" }, "url": "{{apiUrl}}/admin/users" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('student is forbidden from creating staff', () => pm.response.to.have.status(403));"] } }] },
+        { "name": "PUT admin user denied to student", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{}" }, "url": "{{apiUrl}}/admin/users/1" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('student is forbidden from editing accounts', () => pm.response.to.have.status(403));"] } }] },
+        { "name": "DELETE admin user denied to student", "request": { "method": "DELETE", "url": "{{apiUrl}}/admin/users/1" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('student is forbidden from deleting accounts', () => pm.response.to.have.status(403));"] } }] },
+        { "name": "DELETE disposable student account", "request": { "method": "DELETE", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"currentPassword\":\"{{studentPassword}}\"}" }, "url": "{{apiUrl}}/auth/me" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('student can delete own test account with password', () => pm.response.to.have.status(200));"] } }] },
+        { "name": "POST logout", "request": { "method": "POST", "url": "{{apiUrl}}/auth/logout" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('logout succeeds', () => pm.response.to.have.status(200));"] } }] }
+      ]
+    }
+  ]
+}
