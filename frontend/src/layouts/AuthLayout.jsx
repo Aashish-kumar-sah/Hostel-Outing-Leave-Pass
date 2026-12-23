@@ -8,7 +8,7 @@ export default function AuthLayout({ children, eyebrow, title, description }) {
           <div className="absolute -right-28 -top-20 size-96 rounded-full border-[1px] border-white/15" />
           <div className="absolute -bottom-40 -left-20 size-96 rounded-full bg-white/5" />
           <Link to="/" className="relative flex items-center gap-3">
-            <span className="grid size-11 place-items-center rounded-xl bg-white/15 text-lg font-extrabold">H</span>
+            <img src="/hostel-logo.svg" alt="" className="size-11 rounded-xl" />
             <span className="text-sm font-extrabold">HOSTEL PASS</span>
           </Link>
           <div className="relative max-w-md py-12">

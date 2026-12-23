@@ -104,9 +104,9 @@ export default function Login() {
             />
             Remember me
           </label>
-          <button type="button" className="font-bold text-brand hover:text-blue-800">
+          <Link to="/forgot-password" state={{ email: values.email }} className="font-bold text-brand hover:text-blue-800">
             Forgot Password?
-          </button>
+          </Link>
         </div>
         <PrimaryButton type="submit" className="w-full" disabled={loading}>
           {loading && <span className="mr-2 size-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />}

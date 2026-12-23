@@ -8,6 +8,6 @@ export function errorHandler(err, req, res, next){
     const status = err.statusCode || err.status || 500;
     console.error(err);
     res.status(status).json({
-        message: status < 500 ? err.message : "Something went wrong on the server" 
+        message: err.isOperational ? err.message : "Something went wrong on the server"
     });
 }

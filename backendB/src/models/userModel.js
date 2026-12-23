@@ -26,6 +26,11 @@ export async function createUsersTable() {
       ADD COLUMN IF NOT EXISTS student_id VARCHAR(30) UNIQUE,
       ADD COLUMN IF NOT EXISTS phone VARCHAR(20)
     `);
+    await client.query(`
+      ALTER TABLE users
+      ADD COLUMN IF NOT EXISTS password_reset_token_hash TEXT,
+      ADD COLUMN IF NOT EXISTS password_reset_expires_at TIMESTAMP
+    `);
     await client.query("COMMIT");
   } catch (error) {
     await client.query("ROLLBACK");
@@ -65,4 +70,22 @@ export async function createUser(
     [name, email, passwordHash, role, studentId || null, phone || null],
   );
   return result.rows[0];
+}
+
+export async function setPasswordResetToken(userId, tokenHash, expiresAt) {
+  await pool.query(
+    "UPDATE users SET password_reset_token_hash = $2, password_reset_expires_at = $3 WHERE id = $1",
+    [userId, tokenHash, expiresAt],
+  );
+}
+
+export async function updatePasswordWithResetToken(tokenHash, passwordHash) {
+  const result = await pool.query(
+    `UPDATE users SET password_hash = $2, password_reset_token_hash = NULL,
+      password_reset_expires_at = NULL
+     WHERE password_reset_token_hash = $1 AND password_reset_expires_at > NOW()
+     RETURNING id`,
+    [tokenHash, passwordHash],
+  );
+  return result.rowCount > 0;
 }
