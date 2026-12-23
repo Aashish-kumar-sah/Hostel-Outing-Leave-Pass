@@ -79,11 +79,11 @@ export default function Register() {
     <AuthLayout
       eyebrow="Join your campus"
       title="Create your account"
-      description="A few details are all you need to get started."
+      description="Create a student account to request an outing or leave pass."
     >
       <form className="space-y-4" onSubmit={submit} noValidate>
-        <p className="rounded-xl bg-blue-50 px-4 py-3 text-sm text-blue-800">
-          New accounts are created with the student role. Contact an administrator if you need staff access.
+        <p className="border-l-2 border-brand bg-blue-50/70 px-4 py-3 text-sm leading-6 text-blue-900">
+          Student registration only. Hostel staff access is issued by an administrator. Your profile photo is required for identification.
         </p>
         {(serverError || authError) && (
           <p className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">

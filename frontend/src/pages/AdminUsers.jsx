@@ -75,13 +75,13 @@ export default function AdminUsers() {
     <Navbar />
     <main className="min-h-[calc(100vh-137px)] bg-slate-50 px-5 py-10 sm:px-8 sm:py-14">
       <div className="mx-auto max-w-6xl">
-        <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-brand">Administrator</p>
-        <h1 className="mt-2 font-display text-3xl font-extrabold text-slate-900 sm:text-4xl">Manage accounts</h1>
-        <p className="mt-3 text-sm leading-6 text-slate-600">Create staff accounts, update account details and roles, or remove accounts.</p>
+        <p className="text-xs font-bold uppercase tracking-[0.16em] text-slate-500">Hostel office / Access register</p>
+        <h1 className="mt-2 font-display text-3xl font-extrabold text-slate-900 sm:text-4xl">People &amp; permissions</h1>
+        <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600">Create staff sign-ins, correct account details, and remove accounts that no longer need access.</p>
         {(error || notice) && <p className={`mt-5 rounded-xl px-4 py-3 text-sm ${error ? "bg-red-50 text-red-700" : "bg-emerald-50 text-emerald-800"}`} role={error ? "alert" : "status"}>{error || notice}</p>}
 
-        <section className="mt-7 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-8">
-          <h2 className="font-display text-xl font-extrabold text-slate-900">Create a staff account</h2>
+        <section className="mt-7 border-y border-slate-200 bg-white p-5 sm:p-8">
+          <h2 className="font-display text-xl font-extrabold text-slate-900">Issue staff access</h2>
           <form className="mt-5 grid gap-4 sm:grid-cols-2" onSubmit={submitCreate}>
             <FormInput id="createName" name="name" label="Full name" value={values.name} onChange={updateCreateForm} required />
             <FormInput id="createEmail" name="email" label="Email address" type="email" value={values.email} onChange={updateCreateForm} required />
@@ -93,8 +93,9 @@ export default function AdminUsers() {
           </form>
         </section>
 
-        <section className="mt-7 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-8">
-          <div className="flex flex-wrap items-end justify-between gap-3"><div><h2 className="font-display text-xl font-extrabold text-slate-900">All accounts</h2><p className="mt-1 text-sm text-slate-500">Students, wardens, and administrators</p></div><button type="button" onClick={loadUsers} className="rounded-lg px-3 py-2 text-sm font-bold text-brand hover:bg-blue-50">Refresh list</button></div>
+        <section className="mt-9 border-y border-slate-200 bg-white px-5 py-6 sm:px-8">
+          <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[0.16em] text-slate-500">Directory</p><h2 className="mt-1 font-display text-xl font-extrabold text-slate-900">Active accounts</h2></div><button type="button" onClick={loadUsers} className="border-b border-brand px-1 py-2 text-sm font-bold text-brand hover:text-blue-800">Refresh list</button></div>
+          {!listLoading && <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 border-y border-slate-100 py-3 text-xs font-semibold text-slate-600"><span>{users.length} total</span><span>{users.filter((item) => item.role === "student").length} students</span><span>{users.filter((item) => item.role === "warden").length} wardens</span><span>{users.filter((item) => item.role === "admin").length} administrators</span></div>}
           {listLoading ? <p className="py-8 text-sm text-slate-500" role="status">Loading accounts…</p> : users.length === 0 ? <p className="py-8 text-sm text-slate-500">No accounts found.</p> : (
             <div className="mt-5 divide-y divide-slate-100">
               {users.map((account) => <article key={account.id} className="py-5">

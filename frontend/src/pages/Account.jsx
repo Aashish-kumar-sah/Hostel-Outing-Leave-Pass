@@ -50,14 +50,15 @@ export default function Account() {
 
   return <>
     <Navbar />
-    <main className="min-h-[calc(100vh-137px)] bg-slate-50 px-5 py-10 sm:px-8 sm:py-14">
+    <main className="min-h-[calc(100vh-137px)] bg-[#f3f5f8] px-5 py-8 sm:px-8 sm:py-12">
       <div className="mx-auto max-w-3xl">
-        <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-brand">Your account</p>
-        <h1 className="mt-2 font-display text-3xl font-extrabold text-slate-900">Account settings</h1>
+        <p className="text-xs font-bold uppercase tracking-[0.16em] text-slate-500">Hostel Pass / Account file</p>
+        <h1 className="mt-2 font-display text-3xl font-extrabold text-slate-900">Your account details</h1>
+        <p className="mt-2 max-w-xl text-sm leading-6 text-slate-600">Keep your contact details and photo current so the hostel team can identify your request.</p>
         {location.state?.needsProfilePicture && <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900" role="status">Upload a profile picture to continue using your student account.</p>}
         {(error || notice) && <p className={`mt-5 rounded-xl px-4 py-3 text-sm ${error ? "bg-red-50 text-red-700" : "bg-emerald-50 text-emerald-800"}`} role={error ? "alert" : "status"}>{error || notice}</p>}
-        <form onSubmit={save} className="mt-7 space-y-4 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-8">
-          <h2 className="font-display text-xl font-extrabold text-slate-900">Profile details</h2>
+        <form onSubmit={save} className="mt-7 space-y-4 border-y border-slate-200 bg-white px-5 py-6 sm:px-8">
+          <div className="mb-2 border-b border-slate-100 pb-4"><h2 className="font-display text-xl font-extrabold text-slate-900">Personal details</h2><p className="mt-1 text-sm text-slate-500">These details appear with your pass requests.</p></div>
           <FormInput id="name" name="name" label="Full name" value={form.name} onChange={change} required />
           <FormInput id="email" name="email" label="Email address" type="email" value={form.email} onChange={change} required />
           {user.role === "student" && <FormInput id="studentId" name="studentId" label="Student ID" value={form.studentId} onChange={change} />}
@@ -65,9 +66,9 @@ export default function Account() {
           <ProfilePictureInput value={form.profilePicture} required={user.role === "student"} onChange={(profilePicture) => setForm((current) => ({ ...current, profilePicture }))} />
           <PrimaryButton type="submit" disabled={saving}>{saving ? "Saving…" : "Save account details"}</PrimaryButton>
         </form>
-        <form onSubmit={remove} className="mt-6 space-y-4 rounded-3xl border border-red-200 bg-white p-6 shadow-sm sm:p-8">
-          <h2 className="font-display text-xl font-extrabold text-red-800">Delete account</h2>
-          <p className="text-sm leading-6 text-slate-600">Deleting your account also permanently deletes your pass requests. Enter your current password to confirm.</p>
+        <form onSubmit={remove} className="mt-8 space-y-4 border-t-2 border-red-300 bg-white px-5 py-6 sm:px-8">
+          <div><p className="text-xs font-bold uppercase tracking-[0.16em] text-red-700">Account closure</p><h2 className="mt-1 font-display text-xl font-extrabold text-slate-900">Delete this account</h2></div>
+          <p className="text-sm leading-6 text-slate-600">Your pass request history will also be deleted. Confirm with your current password.</p>
           <FormInput id="currentPassword" name="currentPassword" label="Current password" type="password" autoComplete="current-password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} required />
           <button type="submit" disabled={deleting} className="inline-flex min-h-12 items-center justify-center rounded-xl bg-red-600 px-5 py-3 text-sm font-bold text-white hover:bg-red-700 disabled:opacity-60">{deleting ? "Deleting…" : "Delete my account"}</button>
         </form>
