@@ -1,7 +1,7 @@
 import bcrypt from "bcryptjs";
 import { createHash, randomBytes } from "node:crypto";
 import { AppError } from "../utils/AppError.js";
-import { validateRegister, validateLogin } from "../utils/validator.js";
+import { validateRegister, validateLogin, validateProfilePicture } from "../utils/validator.js";
 import {
   signToken,
   COOKIE_NAME,
@@ -113,6 +113,7 @@ export async function register(req, res) {
     role,
     req.body.studentId?.trim(),
     req.body.phone?.trim(),
+    req.body.profilePicture,
   );
   res.status(201).json({ message: "Registered successfully", user });
 }
@@ -140,6 +141,7 @@ export async function login(req, res) {
       email: user.email,
       student_id: user.student_id,
       phone: user.phone,
+      profile_picture: user.profile_picture,
       role: user.role,
       created_at: user.created_at,
     },
@@ -158,12 +160,17 @@ export async function updateMe(req, res) {
   if (typeof name !== "string" || name.trim().length < 2) throw new AppError("Name must be at least 2 characters", 400);
   if (typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) throw new AppError("Enter a valid email address", 400);
   if (phone && !/^\d{7,15}$/.test(phone)) throw new AppError("Phone must contain 7 to 15 digits", 400);
+  const currentUser = await findById(req.userId);
+  const profilePicture = req.body.profilePicture ?? currentUser?.profile_picture ?? null;
+  const pictureError = validateProfilePicture(profilePicture, currentUser?.role === "student");
+  if (pictureError) throw new AppError(pictureError, 400);
   const existing = await findByEmail(email.trim().toLowerCase());
   if (existing && existing.id !== req.userId) throw new AppError("Email already registered", 409);
   const user = await updateOwnProfile(req.userId, {
     name: name.trim(), email: email.trim().toLowerCase(),
     studentId: typeof studentId === "string" ? studentId.trim() : "",
     phone: typeof phone === "string" ? phone.trim() : "",
+    profilePicture,
   });
   if (!user) throw new AppError("User no longer exists", 401);
   res.json({ user });

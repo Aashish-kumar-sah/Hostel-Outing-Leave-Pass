@@ -1,7 +1,20 @@
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PROFILE_PICTURE_REGEX = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
+
+export function validateProfilePicture(value, required = false) {
+  if (!value) return required ? "A profile picture is required" : null;
+  if (typeof value !== "string" || !PROFILE_PICTURE_REGEX.test(value)) {
+    return "Use a PNG, JPG, or WebP profile picture";
+  }
+  const base64 = value.slice(value.indexOf(",") + 1);
+  if (Buffer.from(base64, "base64").length > 2 * 1024 * 1024) {
+    return "Profile picture must be 2 MB or smaller";
+  }
+  return null;
+}
 
 export function validateRegister(body) {
-  const { name, email, password, confirmPassword, role, studentId, phone } =
+  const { name, email, password, confirmPassword, role, studentId, phone, profilePicture } =
     body ?? {};
   if (
     typeof name !== "string" ||
@@ -28,6 +41,8 @@ export function validateRegister(body) {
   if (confirmPassword !== password) {
     return "Passwords do not match";
   }
+  const pictureError = validateProfilePicture(profilePicture, role === "student");
+  if (pictureError) return pictureError;
   if (
     role === "student" &&
     (typeof studentId !== "string" || !studentId.trim())
