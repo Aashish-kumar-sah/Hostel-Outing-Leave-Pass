@@ -1,6 +1,6 @@
 import bcrypt from "bcryptjs";
 import { AppError } from "../utils/AppError.js";
-import { validateRegister } from "../utils/validator.js";
+import { validateRegister, validateProfilePicture } from "../utils/validator.js";
 import {
   countAdministrators,
   createUser,
@@ -22,10 +22,13 @@ export async function updateUser(req, res) {
   if (phone && !/^\d{7,15}$/.test(phone)) throw new AppError("Phone must contain 7 to 15 digits", 400);
   const id = Number(req.params.id);
   if (!Number.isInteger(id) || id < 1) throw new AppError("User not found", 404);
-  const existing = await findByEmail(email.trim().toLowerCase());
-  if (existing && existing.id !== id) throw new AppError("Email already registered", 409);
   const current = (await listUsers()).find((user) => user.id === id);
   if (!current) throw new AppError("User not found", 404);
+  const profilePicture = req.body.profilePicture ?? current.profile_picture ?? null;
+  const pictureError = validateProfilePicture(profilePicture, role === "student");
+  if (pictureError) throw new AppError(pictureError, 400);
+  const existing = await findByEmail(email.trim().toLowerCase());
+  if (existing && existing.id !== id) throw new AppError("Email already registered", 409);
   if (current.id === req.user.id && role !== "admin") throw new AppError("You cannot remove your own administrator role", 409);
   if (current.role === "admin" && role !== "admin" && await countAdministrators() <= 1) {
     throw new AppError("The last administrator cannot be demoted", 409);
@@ -33,7 +36,7 @@ export async function updateUser(req, res) {
   const user = await updateUserAccount(id, {
     name: name.trim(), email: email.trim().toLowerCase(),
     studentId: typeof studentId === "string" ? studentId.trim() : "",
-    phone: typeof phone === "string" ? phone.trim() : "", role,
+    phone: typeof phone === "string" ? phone.trim() : "", role, profilePicture,
   });
   res.json({ user });
 }
@@ -74,6 +77,7 @@ export async function createStaffAccount(req, res) {
     role,
     req.body.studentId?.trim(),
     req.body.phone?.trim(),
+    req.body.profilePicture,
   );
   res.status(201).json({ message: "Staff account created", user });
 }

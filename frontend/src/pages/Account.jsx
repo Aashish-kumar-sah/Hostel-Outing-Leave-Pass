@@ -1,17 +1,19 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import Footer from "../components/Footer.jsx";
 import FormInput from "../components/FormInput.jsx";
 import Navbar from "../components/Navbar.jsx";
 import PrimaryButton from "../components/PrimaryButton.jsx";
 import useAuth from "../context/useAuth.js";
 import { deleteAccount, updateProfile } from "../api/authApi.js";
+import ProfilePictureInput from "../components/ProfilePictureInput.jsx";
 
 export default function Account() {
   const { user, setCurrentUser } = useAuth();
+  const location = useLocation();
   const navigate = useNavigate();
   const [form, setForm] = useState({
-    name: user.name || "", email: user.email || "", studentId: user.student_id || "", phone: user.phone || "",
+    name: user.name || "", email: user.email || "", studentId: user.student_id || "", phone: user.phone || "", profilePicture: user.profile_picture || null,
   });
   const [currentPassword, setCurrentPassword] = useState("");
   const [error, setError] = useState("");
@@ -52,6 +54,7 @@ export default function Account() {
       <div className="mx-auto max-w-3xl">
         <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-brand">Your account</p>
         <h1 className="mt-2 font-display text-3xl font-extrabold text-slate-900">Account settings</h1>
+        {location.state?.needsProfilePicture && <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900" role="status">Upload a profile picture to continue using your student account.</p>}
         {(error || notice) && <p className={`mt-5 rounded-xl px-4 py-3 text-sm ${error ? "bg-red-50 text-red-700" : "bg-emerald-50 text-emerald-800"}`} role={error ? "alert" : "status"}>{error || notice}</p>}
         <form onSubmit={save} className="mt-7 space-y-4 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-8">
           <h2 className="font-display text-xl font-extrabold text-slate-900">Profile details</h2>
@@ -59,6 +62,7 @@ export default function Account() {
           <FormInput id="email" name="email" label="Email address" type="email" value={form.email} onChange={change} required />
           {user.role === "student" && <FormInput id="studentId" name="studentId" label="Student ID" value={form.studentId} onChange={change} />}
           <FormInput id="phone" name="phone" label="Phone (optional)" type="tel" value={form.phone} onChange={change} />
+          <ProfilePictureInput value={form.profilePicture} required={user.role === "student"} onChange={(profilePicture) => setForm((current) => ({ ...current, profilePicture }))} />
           <PrimaryButton type="submit" disabled={saving}>{saving ? "Saving…" : "Save account details"}</PrimaryButton>
         </form>
         <form onSubmit={remove} className="mt-6 space-y-4 rounded-3xl border border-red-200 bg-white p-6 shadow-sm sm:p-8">

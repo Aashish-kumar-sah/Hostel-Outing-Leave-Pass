@@ -4,6 +4,7 @@ import AuthLayout from "../layouts/AuthLayout.jsx";
 import FormInput from "../components/FormInput.jsx";
 import PrimaryButton from "../components/PrimaryButton.jsx";
 import useAuth from "../context/useAuth.js";
+import ProfilePictureInput from "../components/ProfilePictureInput.jsx";
 
 export default function Register() {
   const { register, authError } = useAuth();
@@ -15,6 +16,7 @@ export default function Register() {
     phone: "",
     password: "",
     confirmPassword: "",
+    profilePicture: null,
   });
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [errors, setErrors] = useState({});
@@ -48,6 +50,7 @@ export default function Register() {
     if (values.confirmPassword !== values.password) {
       nextErrors.confirmPassword = "Passwords do not match.";
     }
+    if (!values.profilePicture) nextErrors.profilePicture = "Upload a profile picture to continue.";
     if (!acceptedTerms) nextErrors.terms = "You must agree before creating an account.";
     setErrors(nextErrors);
     setServerError("");
@@ -130,6 +133,12 @@ export default function Register() {
             error={errors.phone}
           />
         </div>
+        <ProfilePictureInput
+          value={values.profilePicture}
+          required
+          error={errors.profilePicture}
+          onChange={(profilePicture) => setValues((current) => ({ ...current, profilePicture }))}
+        />
         <FormInput
           id="password"
           name="password"

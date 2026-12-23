@@ -18,5 +18,8 @@ export default function ProtectedRoute({ children }) {
   if (!user) {
     return <Navigate to="/login" replace state={{ from: location }} />;
   }
+  if (user.role === "student" && !user.profile_picture && location.pathname !== "/account") {
+    return <Navigate to="/account" replace state={{ needsProfilePicture: true }} />;
+  }
   return children;
 }

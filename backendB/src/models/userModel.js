@@ -24,7 +24,8 @@ export async function createUsersTable() {
     await client.query(`
       ALTER TABLE users
       ADD COLUMN IF NOT EXISTS student_id VARCHAR(30) UNIQUE,
-      ADD COLUMN IF NOT EXISTS phone VARCHAR(20)
+      ADD COLUMN IF NOT EXISTS phone VARCHAR(20),
+      ADD COLUMN IF NOT EXISTS profile_picture TEXT
     `);
     await client.query(`
       ALTER TABLE users
@@ -41,7 +42,7 @@ export async function createUsersTable() {
 }
 
 export const PUBLIC_COLUMNS =
-  "id, name, email, student_id, phone, role, created_at";
+  "id, name, email, student_id, phone, profile_picture, role, created_at";
 export async function findByEmail(email) {
   const result = await pool.query("SELECT * FROM users WHERE email = $1", [
     email,
@@ -68,18 +69,18 @@ export async function listUsers() {
 
 export async function updateUserAccount(id, fields) {
   const result = await pool.query(
-    `UPDATE users SET name = $2, email = $3, student_id = $4, phone = $5, role = $6
+    `UPDATE users SET name = $2, email = $3, student_id = $4, phone = $5, role = $6, profile_picture = $7
      WHERE id = $1 RETURNING ${PUBLIC_COLUMNS}`,
-    [id, fields.name, fields.email, fields.studentId || null, fields.phone || null, fields.role],
+    [id, fields.name, fields.email, fields.studentId || null, fields.phone || null, fields.role, fields.profilePicture || null],
   );
   return result.rows[0];
 }
 
 export async function updateOwnProfile(id, fields) {
   const result = await pool.query(
-    `UPDATE users SET name = $2, email = $3, student_id = $4, phone = $5
+    `UPDATE users SET name = $2, email = $3, student_id = $4, phone = $5, profile_picture = $6
      WHERE id = $1 RETURNING ${PUBLIC_COLUMNS}`,
-    [id, fields.name, fields.email, fields.studentId || null, fields.phone || null],
+    [id, fields.name, fields.email, fields.studentId || null, fields.phone || null, fields.profilePicture || null],
   );
   return result.rows[0];
 }
@@ -100,12 +101,13 @@ export async function createUser(
   role,
   studentId,
   phone,
+  profilePicture,
 ) {
   const result = await pool.query(
-    `INSERT INTO users (name, email, password_hash, role, student_id, phone)
-     VALUES ($1, $2, $3, $4, $5, $6)
+    `INSERT INTO users (name, email, password_hash, role, student_id, phone, profile_picture)
+     VALUES ($1, $2, $3, $4, $5, $6, $7)
      RETURNING ${PUBLIC_COLUMNS}`,
-    [name, email, passwordHash, role, studentId || null, phone || null],
+    [name, email, passwordHash, role, studentId || null, phone || null, profilePicture || null],
   );
   return result.rows[0];
 }

@@ -33,6 +33,7 @@ export default function Navbar() {
               <span className="text-sm text-slate-400" role="status">Loading</span>
             ) : user ? (
               <>
+                {user.profile_picture && <img src={user.profile_picture} alt={`${user.name} profile`} className="size-9 rounded-full border border-slate-200 object-cover" />}
                 <Link
                   to="/dashboard"
                   className="rounded-lg px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50"

@@ -6,8 +6,9 @@ import Navbar from "../components/Navbar.jsx";
 import PrimaryButton from "../components/PrimaryButton.jsx";
 import useAuth from "../context/useAuth.js";
 import { createStaffAccount, deleteUser, getUsers, updateUser } from "../api/adminApi.js";
+import ProfilePictureInput from "../components/ProfilePictureInput.jsx";
 
-const initialValues = { name: "", email: "", password: "", confirmPassword: "", role: "warden" };
+const initialValues = { name: "", email: "", password: "", confirmPassword: "", role: "warden", profilePicture: null };
 const roleStyles = { student: "bg-blue-100 text-blue-800", warden: "bg-emerald-100 text-emerald-800", admin: "bg-violet-100 text-violet-800" };
 
 export default function AdminUsers() {
@@ -49,7 +50,7 @@ export default function AdminUsers() {
   }
 
   function beginEdit(account) {
-    setEditing({ id: account.id, name: account.name, email: account.email, studentId: account.student_id || "", phone: account.phone || "", role: account.role });
+    setEditing({ id: account.id, name: account.name, email: account.email, studentId: account.student_id || "", phone: account.phone || "", role: account.role, profilePicture: account.profile_picture || null });
     setError(""); setNotice("");
   }
 
@@ -87,6 +88,7 @@ export default function AdminUsers() {
             <div><label htmlFor="createRole" className="mb-2 block text-sm font-semibold text-slate-700">Staff role</label><select id="createRole" name="role" value={values.role} onChange={updateCreateForm} className="min-h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm"><option value="warden">Warden</option><option value="admin">Administrator</option></select></div>
             <FormInput id="createPassword" name="password" label="Temporary password" type="password" autoComplete="new-password" value={values.password} onChange={updateCreateForm} required />
             <FormInput id="createConfirmPassword" name="confirmPassword" label="Confirm password" type="password" autoComplete="new-password" value={values.confirmPassword} onChange={updateCreateForm} required />
+            <div className="sm:col-span-2"><ProfilePictureInput value={values.profilePicture} onChange={(profilePicture) => setValues((current) => ({ ...current, profilePicture }))} /></div>
             <div className="sm:col-span-2"><PrimaryButton type="submit" disabled={loading}>{loading ? "Creating…" : "Create staff account"}</PrimaryButton></div>
           </form>
         </section>
@@ -101,10 +103,11 @@ export default function AdminUsers() {
                   <FormInput id={`email-${account.id}`} name="email" label="Email" type="email" value={editing.email} onChange={(event) => setEditing((current) => ({ ...current, email: event.target.value }))} required />
                   <FormInput id={`student-${account.id}`} name="studentId" label="Student ID" value={editing.studentId} onChange={(event) => setEditing((current) => ({ ...current, studentId: event.target.value }))} />
                   <FormInput id={`phone-${account.id}`} name="phone" label="Phone" value={editing.phone} onChange={(event) => setEditing((current) => ({ ...current, phone: event.target.value }))} />
+                  <div className="sm:col-span-2"><ProfilePictureInput value={editing.profilePicture} required={editing.role === "student"} onChange={(profilePicture) => setEditing((current) => ({ ...current, profilePicture }))} id={`picture-${account.id}`} /></div>
                   <div><label htmlFor={`role-${account.id}`} className="mb-2 block text-sm font-semibold text-slate-700">Role</label><select id={`role-${account.id}`} value={editing.role} onChange={(event) => setEditing((current) => ({ ...current, role: event.target.value }))} className="min-h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm"><option value="student">Student</option><option value="warden">Warden</option><option value="admin">Administrator</option></select></div>
                   <div className="flex items-end gap-2"><PrimaryButton type="submit" disabled={actionId === account.id}>{actionId === account.id ? "Saving…" : "Save changes"}</PrimaryButton><button type="button" onClick={() => setEditing(null)} className="min-h-12 rounded-xl border border-slate-200 px-4 text-sm font-bold text-slate-600">Cancel</button></div>
                 </form> : <div className="flex flex-wrap items-center justify-between gap-4">
-                  <div className="min-w-0"><p className="font-bold text-slate-900">{account.name} {account.id === user.id && <span className="text-xs font-medium text-slate-500">(you)</span>}</p><p className="break-all text-sm text-slate-500">{account.email}</p><div className="mt-2 flex flex-wrap items-center gap-2"><span className={`rounded-full px-2.5 py-1 text-xs font-bold capitalize ${roleStyles[account.role]}`}>{account.role}</span>{account.student_id && <span className="text-xs text-slate-500">ID: {account.student_id}</span>}{account.phone && <span className="text-xs text-slate-500">Phone: {account.phone}</span>}</div></div>
+                  <div className="flex min-w-0 items-center gap-3">{account.profile_picture && <img src={account.profile_picture} alt="" className="size-12 rounded-full object-cover" />}<div><p className="font-bold text-slate-900">{account.name} {account.id === user.id && <span className="text-xs font-medium text-slate-500">(you)</span>}</p><p className="break-all text-sm text-slate-500">{account.email}</p><div className="mt-2 flex flex-wrap items-center gap-2"><span className={`rounded-full px-2.5 py-1 text-xs font-bold capitalize ${roleStyles[account.role]}`}>{account.role}</span>{account.student_id && <span className="text-xs text-slate-500">ID: {account.student_id}</span>}{account.phone && <span className="text-xs text-slate-500">Phone: {account.phone}</span>}</div></div></div>
                   <div className="flex gap-2"><button type="button" onClick={() => beginEdit(account)} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50">Edit</button><button type="button" disabled={account.id === user.id || actionId === account.id} onClick={() => removeAccount(account)} className="rounded-lg border border-red-200 px-3 py-2 text-sm font-bold text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50">{actionId === account.id ? "Deleting…" : "Delete"}</button></div>
                 </div>}
               </article>)}
