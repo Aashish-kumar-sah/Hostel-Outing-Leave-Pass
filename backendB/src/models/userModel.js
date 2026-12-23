@@ -55,6 +55,44 @@ export async function findById(id) {
   );
   return result.rows[0];
 }
+export async function findByIdWithPassword(id) {
+  const result = await pool.query("SELECT * FROM users WHERE id = $1", [id]);
+  return result.rows[0];
+}
+export async function listUsers() {
+  const result = await pool.query(
+    `SELECT ${PUBLIC_COLUMNS} FROM users ORDER BY created_at DESC, id DESC`,
+  );
+  return result.rows;
+}
+
+export async function updateUserAccount(id, fields) {
+  const result = await pool.query(
+    `UPDATE users SET name = $2, email = $3, student_id = $4, phone = $5, role = $6
+     WHERE id = $1 RETURNING ${PUBLIC_COLUMNS}`,
+    [id, fields.name, fields.email, fields.studentId || null, fields.phone || null, fields.role],
+  );
+  return result.rows[0];
+}
+
+export async function updateOwnProfile(id, fields) {
+  const result = await pool.query(
+    `UPDATE users SET name = $2, email = $3, student_id = $4, phone = $5
+     WHERE id = $1 RETURNING ${PUBLIC_COLUMNS}`,
+    [id, fields.name, fields.email, fields.studentId || null, fields.phone || null],
+  );
+  return result.rows[0];
+}
+
+export async function countAdministrators() {
+  const result = await pool.query("SELECT COUNT(*)::int AS count FROM users WHERE role = 'admin'");
+  return result.rows[0].count;
+}
+
+export async function deleteUserAccount(id) {
+  const result = await pool.query("DELETE FROM users WHERE id = $1 RETURNING id", [id]);
+  return result.rowCount > 0;
+}
 export async function createUser(
   name,
   email,

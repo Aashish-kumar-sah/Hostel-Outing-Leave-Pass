@@ -59,9 +59,13 @@ export function AuthProvider({ children }) {
     }
   }
 
+  function setCurrentUser(nextUser) {
+    setUser(nextUser);
+  }
+
   return (
     <AuthContext.Provider
-      value={{ user, loading, authError, login, register, logout }}
+      value={{ user, loading, authError, login, register, logout, setCurrentUser }}
     >
       {children}
     </AuthContext.Provider>

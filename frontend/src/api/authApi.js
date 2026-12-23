@@ -16,6 +16,14 @@ export function resetPassword(token, password) {
   return apiRequest("/auth/reset-password", { method: "POST", body: { token, password } });
 }
 
+export function updateProfile(details) {
+  return apiRequest("/auth/me", { method: "PUT", body: details });
+}
+
+export function deleteAccount(currentPassword) {
+  return apiRequest("/auth/me", { method: "DELETE", body: { currentPassword } });
+}
+
 export function logout() {
   return apiRequest("/auth/logout", { method: "POST" });
 }

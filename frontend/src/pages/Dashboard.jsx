@@ -111,6 +111,9 @@ export default function Dashboard() {
           >
             {user.role === "student" ? "Apply for a pass" : "Review pass requests"}
           </Link>
+          <Link to="/account" className="ml-3 mt-6 inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50">
+            Manage account
+          </Link>
         </div>
       </main>
       <Footer />
