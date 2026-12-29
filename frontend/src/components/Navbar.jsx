@@ -46,6 +46,22 @@ export default function Navbar() {
                 >
                   Passes
                 </Link>
+                {user.role !== "student" && (
+                  <>
+                    <Link
+                      to="/staff/applications"
+                      className="rounded-lg px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50"
+                    >
+                      Applications
+                    </Link>
+                    <Link
+                      to="/staff/students"
+                      className="rounded-lg px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50"
+                    >
+                      Students
+                    </Link>
+                  </>
+                )}
                 {user.role === "admin" && (
                   <Link
                     to="/admin/users"
